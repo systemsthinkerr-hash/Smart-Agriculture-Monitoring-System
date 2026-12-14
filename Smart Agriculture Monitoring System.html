@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Smart Agriculture Monitoring System</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Mulish:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#E7EBE3;--surface:#F6F8F3;--ink:#1B2A1F;--muted:#5B6B5E;--line:#CBD5C6;--accent:#2F7A34;--on:#fff;--water:#2563A8;--warn:#9A6200;--bad:#C0352B;--fa:#E8590C;--fb:#B58900;--fc:#0E8A96;--fd:#5BA82F;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1712;--surface:#17221A;--ink:#E6EFE4;--muted:#98AB9B;--line:#2A3A2D;--accent:#6FCF7A;--on:#0B1F0E;--water:#7CA9F0;--warn:#F2B54A;--bad:#FF7468;--fa:#FF8A4C;--fb:#E6C04A;--fc:#3CC7D4;--fd:#8FD65A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1712;--surface:#17221A;--ink:#E6EFE4;--muted:#98AB9B;--line:#2A3A2D;--accent:#6FCF7A;--on:#0B1F0E;--water:#7CA9F0;--warn:#F2B54A;--bad:#FF7468;--fa:#FF8A4C;--fb:#E6C04A;--fc:#3CC7D4;--fd:#8FD65A;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 Mulish,system-ui,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 48px}
+h1,h2,h3{font-family:Bitter,Georgia,serif;font-weight:700;line-height:1.15;margin:0}
+h1{font-size:clamp(30px,5.4vw,52px)}h2{font-size:25px;margin-bottom:12px}h3{font-size:17px;margin-bottom:6px}
+.intro{max-width:68ch;color:var(--muted);font-size:18px;margin:14px 0 22px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+button,select{font:700 15px Mulish,sans-serif;color:var(--ink);background:var(--surface);border:1.5px solid var(--ink);border-radius:8px;padding:8px 13px}
+select{font-weight:400}button{cursor:pointer}button.main{background:var(--accent);color:var(--on);border-color:var(--accent)}
+button.sm{padding:4px 10px;font-size:14px}button[aria-pressed=true]{background:var(--bad);color:#fff;border-color:var(--bad)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+label{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--muted)}
+.panel{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:14px}
+.muted{color:var(--muted);font-size:14px}.good{color:var(--accent)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);margin:14px 0;background:var(--surface);border:1.5px solid var(--line);border-radius:10px}
+.stats div{padding:12px 14px;border-left:1.5px solid var(--line)}.stats div:first-child{border-left:0}
+.stats b{display:block;font:700 24px/1.1 Bitter,serif}.stats span{font-size:14px;color:var(--muted)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.stats div:nth-child(odd){border-left:0}.stats div:nth-child(n+3){border-top:1.5px solid var(--line)}}
+.wx{display:grid;grid-template-columns:1.1fr repeat(5,1fr);gap:8px;align-items:stretch}
+@media(max-width:900px){.wx{grid-template-columns:repeat(3,1fr)}.wx>:first-child{grid-column:1/-1}}
+.wx>div{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.wx b{font:700 22px Bitter,serif;display:block}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
+@media(max-width:1000px){.fields{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.fields{grid-template-columns:1fr}}
+.field{border:1.5px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);border-top:5px solid var(--c)}
+.field h3 span{font:600 14px Mulish,sans-serif;color:var(--muted)}
+.gauge{position:relative;height:12px;background:var(--line);border-radius:6px;margin:6px 0 2px}.gauge i{display:block;height:100%;border-radius:6px;background:var(--water)}.gauge u{position:absolute;top:-3px;width:3px;height:18px;background:var(--ink);border-radius:2px}
+.nb{display:grid;grid-template-columns:18px 1fr 34px;gap:6px;align-items:center;font-size:13px;margin:2px 0}.nb div{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.nb i{display:block;height:100%;background:var(--accent)}
+.chip{font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;border:1.5px solid var(--line)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+canvas{width:100%;height:auto;display:block}
+ul.l{list-style:none;margin:6px 0 0;padding:0;font-size:15px;max-height:230px;overflow-y:auto}ul.l li{padding:6px 0;border-top:1px solid var(--line)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:700}
+#report{font-size:15px}#report p{margin:4px 0}
+.toast{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;max-width:320px;z-index:5;font-weight:700}
+section.ov{margin-top:44px;display:grid;grid-template-columns:1fr 1fr;gap:32px}@media(max-width:900px){section.ov{grid-template-columns:1fr}}
+ol.steps{margin:0;padding-left:22px}ol.steps li{margin-bottom:10px;padding-left:4px}
+dl{margin:0}dt{font-weight:700;margin-top:10px}dd{margin:2px 0 0;color:var(--muted)}
+footer{margin-top:36px;font-size:14px;color:var(--muted);max-width:82ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Smart Agriculture Monitoring System</h1>
+<p class="intro">Soil sensors and the weather forecast decide when each field needs water, how much to give, and what fertilizer to add. The dashboard below simulates four fields. Watch the moisture drop, see the system irrigate at the right time, and try a heatwave, a cold snap or a sensor failure.</p>
+
+<div class="bar">
+<label>Irrigation <select id="mode"><option value="auto">Smart (automatic)</option><option value="manual">Manual</option></select></label>
+<button data-act="rain">Simulate rain</button>
+<button data-act="heat">Heatwave</button>
+<button data-act="cold">Cold snap</button>
+<button id="sf" aria-pressed="false" data-act="sensor">Sensor failure: Field B</button>
+<button data-act="morning">Skip to next morning</button>
+<button class="main" data-act="report">Generate report</button>
+<label>Speed <input type="range" id="speed" min="1" max="5" value="3"></label>
+</div>
+<div class="muted" id="note" role="status">Fields start near their watering points. Smart mode waits for the evening if the sun is high, and skips watering if rain is coming.</div>
+
+<div class="stats">
+<div><b id="s1">0 m³</b><span>Water used</span></div>
+<div><b id="s2">–</b><span>Saved vs fixed schedule</span></div>
+<div><b id="s3">–</b><span>Fertilizer saved</span></div>
+<div><b id="s4">0</b><span>Alerts today</span></div>
+<div><b id="s5">100</b><span>Average crop health</span></div>
+<div><b id="s6">Day 1</b><span id="s6s">06:00</span></div>
+</div>
+
+<div class="panel"><h3>Weather</h3><div class="wx" id="wx"></div></div>
+<div class="fields" id="fields"></div>
+
+<div class="two">
+<div class="panel"><h3>Soil moisture</h3><div class="muted">Last two days. Colours match the fields above.</div><canvas id="c1" width="880" height="320"></canvas></div>
+<div class="panel"><h3>Water used: smart versus fixed schedule</h3><div class="muted">Fixed schedule means 25 mm on every field every morning, sized for a hot day.</div><canvas id="c2" width="880" height="320"></canvas></div>
+</div>
+<div class="two">
+<div class="panel"><h3>Irrigation schedule</h3><div class="scroll"><table><thead><tr><th>Field</th><th>Status</th><th>Water</th><th>Why</th></tr></thead><tbody id="irr"></tbody></table></div></div>
+<div class="panel"><h3>Fertilizer recommendations</h3><div class="scroll"><table><thead><tr><th>Field</th><th>Recommendation</th><th></th></tr></thead><tbody id="fert"></tbody></table></div></div>
+</div>
+<div class="two">
+<div class="panel"><h3>Alerts</h3><div class="muted">Critical alerts are sent as SMS and push notifications (simulated).</div><ul class="l" id="al"></ul></div>
+<div class="panel"><h3>Crop health report</h3><div id="report"><p class="muted">Press “Generate report” for a summary of the day.</p></div></div>
+</div>
+
+<section class="ov">
+<div>
+<h2>How it works</h2>
+<ol class="steps">
+<li>Soil moisture and temperature sensors in each field send readings to a gateway every few minutes.</li>
+<li>The readings are stored in a database with weather data for the farm’s location.</li>
+<li>The analysis compares moisture with each crop’s watering point and checks the forecast before deciding to irrigate.</li>
+<li>It works out how much water is needed and schedules the valve, preferably at night or early morning.</li>
+<li>Nutrient levels are compared with crop needs to recommend fertilizer, timed around rain.</li>
+<li>Alerts reach the farmer by SMS or app notification, and daily reports show water use and crop health.</li>
+</ol>
+</div>
+<div>
+<h2>Technology options</h2>
+<dl>
+<dt>Sensors</dt><dd>Soil moisture probes and weather sensors on ESP32 or Raspberry Pi boards.</dd>
+<dt>Data and analysis</dt><dd>Python or Node.js, with MQTT or HTTP for readings and MySQL, PostgreSQL or Firebase for storage.</dd>
+<dt>Weather</dt><dd>A forecast service such as Open-Meteo for temperature and rain.</dd>
+<dt>Interface</dt><dd>A web dashboard or mobile app with SMS and push alerts.</dd>
+</dl>
+</div>
+</section>
+<footer>This is a browser simulation. Fields, sensors and weather are simulated, and nothing is sent to anyone. Drying is sped up so you can see irrigation decisions within a minute, and the crop and fertilizer rules are simplified. Real recommendations need local soil tests and advice from an agronomist.</footer>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const gauss=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283*Math.random())},rand=(a,b)=>a+Math.random()*(b-a),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const DEMO=5,HW=800,RATE=8;
+const F=[{id:'A',crop:'Tomatoes',ha:1.2,root:300,trig:24,fc:33,wp:14,kc:1.1,heat:32,frost:true,need:[70,55,80],npk:[58,52,70],th:28,c:'--fa'},
+{id:'B',crop:'Wheat',ha:3.0,root:400,trig:20,fc:30,wp:12,kc:.9,heat:30,frost:false,need:[60,50,45],npk:[64,40,50],th:24,c:'--fb'},
+{id:'C',crop:'Maize',ha:2.4,root:400,trig:21,fc:31,wp:13,kc:1.15,heat:34,frost:false,need:[75,50,55],npk:[50,48,52],th:23,c:'--fc'},
+{id:'D',crop:'Lettuce',ha:.8,root:200,trig:26,fc:34,wp:15,kc:1,heat:27,frost:true,need:[65,50,55],npk:[66,55,60],th:30,c:'--fd'}];
+F.forEach(f=>Object.assign(f,{read:f.th,off:false,offN:0,v:{on:false,left:0,total:0,reason:'',liters:0},stress:0,health:100,cause:'',hist:[],applied:0,apps:0,flags:{},waterL:0,wl:0}));
+let tickN=0,day=1,rainLeft=0,heatDays=0,water=0,base=0,alerts=[],todayAl=0,hist2=[],interval=1000,toastT,fc=[],auto=true,T=15,hum=60,ET0=0,hour=6;
+const hh=h=>String(Math.floor(h)).padStart(2,'0')+':'+String(Math.round((h%1)*60)).padStart(2,'0');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)};
+const al=(sev,m)=>{alerts.unshift({t:'Day '+day+' '+hh(hour),sev,m});alerts.length=Math.min(alerts.length,25);todayAl++;if(sev==='critical')toast('SMS sent: '+m)};
+const note=m=>$('#note').textContent=m;
+function newDay(i){const wet=Math.random()<.3,tmax=rand(20,29),tmin=tmax-rand(8,12);return{tmax,tmin,rain:wet?Math.round(rand(4,18)):0,prob:wet?Math.round(rand(60,90)):Math.round(rand(5,20))}}
+fc=[{tmax:24,tmin:13,rain:0,prob:10},newDay(),newDay(),newDay(),newDay()];
+const rainSoon=()=>rainLeft*3+(fc[1].rain*fc[1].prob/100)*.8;
+const rec=f=>{const d=f.need.map((n,i)=>Math.max(0,n-f.npk[i]));return[d[0]>=3?{n:'N',kg:Math.round(d[0]*1.2)}:null,d[1]>=3?{n:'P₂O₅',kg:Math.round(d[1]*.8)}:null,d[2]>=3?{n:'K₂O',kg:Math.round(d[2])}:null].filter(Boolean)};
+function startIrr(f,reason,mm){const target=f.fc-2,m=mm||clamp((target-f.read)/100*f.root,3,40);f.v={on:true,left:m,total:m,reason,liters:0};al('info','Irrigation started on Field '+f.id+' ('+f.crop+'): '+Math.round(m)+' mm. '+reason)}
+
+function tick(){tickN++;const prevDay=day;hour=(6+tickN*.5)%24;day=Math.floor((6+tickN*.5)/24)+1;
+if(day!==prevDay){fc.shift();fc.push(newDay());todayAl=0;F.forEach(f=>{f.npk[0]=Math.max(0,f.npk[0]-2);f.npk[1]=Math.max(0,f.npk[1]-.8);f.npk[2]=Math.max(0,f.npk[2]-1.2)});if(heatDays>0)heatDays--;
+const p=fc[0];if(p.rain>0&&Math.random()*100<p.prob)rainLeft=Math.ceil(p.rain/3)}
+if((tickN-1)%48===0)base+=F.reduce((a,f)=>a+f.ha*1e4*25,0);
+const p=fc[0],h=hour,hot=heatDays>0;T=p.tmin+(p.tmax+(hot?7:0)-p.tmin)*(.5+.5*Math.sin(Math.PI*(h-9)/12));hum=clamp(90-2.2*(T-10)+(rainLeft?10:0),25,98);
+const sun=h>=6&&h<=18?Math.sin(Math.PI*(h-6)/12):0;ET0=rainLeft?0:.025*Math.max(0,T-4)*sun;
+const raining=rainLeft>0;let rainMm=0;if(raining){rainMm=3;rainLeft--}
+F.forEach(f=>{
+let d=-ET0*f.kc*.5*DEMO/f.root*100+rainMm*.8/f.root*100;
+if(f.v.on){const mm=Math.min(RATE*.5,f.v.left);f.v.left-=mm;d+=mm/f.root*100;const L=mm*f.ha*1e4;f.v.liters+=L;f.waterL+=L;water+=L;if(f.v.left<=.01){f.v.on=false;al('info','Irrigation finished on Field '+f.id+': '+Math.round(f.v.total)+' mm ('+Math.round(f.v.liters/1000)+' m³).')}}
+f.th=clamp(f.th+d,5,45);if(f.th>f.fc)f.th-=(f.th-f.fc)*.25;
+const wasOff=f.off;f.off=f.id==='B'&&sensorFail;if(!f.off){f.read=f.th+gauss()*.3;f.offN=0;if(wasOff)al('info','Field '+f.id+' sensor is back online.')}else{f.offN++;if(f.offN===3){al('warn','Field '+f.id+' sensor offline: automatic irrigation paused for this field.')}}
+if(auto&&!f.v.on&&!f.off){const need=f.read<f.trig,crit=f.read<f.wp+4,okH=h>=20||h<10,skip=raining||rainSoon()>=5;
+if(need&&((okH&&!skip)||(crit&&!raining)))startIrr(f,'Moisture '+f.read.toFixed(1)+'% is below the '+f.trig+'% watering point'+(crit?' and close to wilting':'')+'. '+(skip?'':'No rain expected.'))}
+if(!auto&&!f.off&&f.read<f.trig&&!f.flags.low){f.flags.low=1;al('warn','Field '+f.id+' needs water: moisture '+f.read.toFixed(1)+'% (watering point '+f.trig+'%).')}
+if(f.read>=f.trig+2)f.flags.low=0;
+if(!f.off&&f.read<f.wp+4&&!f.flags.crit){f.flags.crit=1;al('critical','Field '+f.id+' ('+f.crop+') is critically dry at '+f.read.toFixed(1)+'%.')}if(f.read>f.trig)f.flags.crit=0;
+if(f.th>f.fc+1.5){f.wl++;if(f.wl===2)al('warn','Field '+f.id+' is waterlogged. Stop irrigating and check drainage.')}else f.wl=0;
+if(T>f.heat&&!f.flags.heat&&h>10){f.flags.heat=1;al('warn','Heat stress on Field '+f.id+' ('+f.crop+'): '+T.toFixed(1)+'°C is above '+f.heat+'°C.')}if(T<f.heat-2)f.flags.heat=0;
+const ws=f.th<f.trig?(f.trig-f.th)/(f.trig-f.wp)*1.2:0,wl=f.th>f.fc+1.5?.6:0,ht=T>f.heat?(T-f.heat)*.15:0,cd=f.frost&&T<2?(2-T)*.6:0,nu=f.need.reduce((a,n,i)=>a+Math.max(0,n-f.npk[i]),0)/3/100*.8;
+const parts={'Water stress':ws,'Waterlogging':wl,'Heat':ht,'Cold':cd,'Low nutrients':nu},tot=ws+wl+ht+cd+nu,top=Object.entries(parts).sort((a,b)=>b[1]-a[1])[0];
+f.stress=clamp(f.stress+tot-(tot<.05?.4:.05),0,60);f.health=Math.round(clamp(100-f.stress*1.4,10,100));f.cause=tot>.05?top[0]:'';
+const dn=rec(f);if(dn.length&&!f.flags.nut){f.flags.nut=1;al('info','Field '+f.id+' needs fertilizer: '+dn.map(x=>x.n+' '+x.kg+' kg/ha').join(', ')+'.')}if(!dn.length)f.flags.nut=0;
+f.hist.push(f.read);if(f.hist.length>96)f.hist.shift()});
+if(fc[1].tmin<=2&&!fc.fl){fc.fl=1;al('warn','Frost risk tomorrow night ('+fc[1].tmin.toFixed(0)+'°C). Protect Tomatoes (Field A) and Lettuce (Field D).')}if(fc[1].tmin>2)fc.fl=0;
+hist2.push([water/1000,base/1000]);if(hist2.length>192)hist2.shift();
+ui();draw()}
+let sensorFail=false;
+
+function ui(){const sv=base?Math.round(100*(1-water/base)):null,apps=F.reduce((a,f)=>a+f.apps,0),blanket=F.reduce((a,f)=>a+f.apps*f.ha*130,0),applied=F.reduce((a,f)=>a+f.applied,0);
+$('#s1').textContent=(water/1000).toFixed(1)+' m³';$('#s2').textContent=sv===null?'–':sv+'%';$('#s2').className=sv>=0?'good':'bad';$('#s3').textContent=apps?Math.round(100*(1-applied/blanket))+'%':'–';
+$('#s4').textContent=todayAl;$('#s5').textContent=Math.round(F.reduce((a,f)=>a+f.health,0)/F.length);$('#s6').textContent='Day '+day;$('#s6s').textContent=hh(hour);
+setHtml('#wx','<div><b>'+T.toFixed(0)+'°C</b>'+(rainLeft?'Raining':'Dry')+' · humidity '+Math.round(hum)+'%<br>ET '+(ET0*DEMO).toFixed(2)+' mm/h</div>'+fc.slice(0,5).map((d,i)=>'<div><b>'+Math.round(d.tmax+(i<3&&heatDays>0?7:0))+'° / '+Math.round(d.tmin)+'°</b>'+(i?'Day +'+i:'Today')+'<br>'+(d.rain?d.rain+' mm, '+d.prob+'%':'Dry, '+d.prob+'% rain')+'</div>').join(''));
+setHtml('#fields',F.map(f=>{const hc=f.health>=80?'good':f.health>=55?'warn':'bad',r=rec(f);return '<div class="field" style="--c:var('+f.c+')"><h3>Field '+f.id+' <span>'+f.crop+', '+f.ha+' ha</span></h3>'+
+'<div class="muted">Soil moisture '+(f.off?'<b class="bad">sensor offline</b>':'<b>'+f.read.toFixed(1)+'%</b>')+'</div><div class="gauge" aria-hidden="true"><i style="width:'+clamp((f.read-5)/40*100,0,100)+'%"></i><u style="left:'+(f.trig-5)/40*100+'%"></u></div><div class="muted">Watering point '+f.trig+'%'+(f.read<f.trig?' · <b class="warn">below</b>':'')+'</div>'+
+['N','P','K'].map((n,i)=>'<div class="nb"><span>'+n+'</span><div><i style="width:'+clamp(f.npk[i],0,100)+'%;'+(f.npk[i]<f.need[i]-3?'background:var(--warn)':'')+'"></i></div><span>'+Math.round(f.npk[i])+'</span></div>').join('')+
+'<div style="margin:8px 0"><span class="chip '+hc+'">Health '+f.health+'</span> <span class="muted">'+(f.cause||'No stress')+'</span></div>'+
+'<div class="muted">'+(f.v.on?'<b class="good">Irrigating</b> · '+Math.round(f.v.left)+' mm left':'Valve closed')+'</div><div style="margin-top:6px"><button class="sm" data-valve="'+f.id+'">'+(f.v.on?'Stop water':'Irrigate now')+'</button></div></div>'}).join(''));
+setHtml('#irr',F.map(f=>'<tr><td>'+f.id+' '+f.crop+'</td><td>'+(f.v.on?'<b class="good">Running</b>':f.v.total?'Last run done':'Idle')+'</td><td>'+(f.v.total?Math.round(f.v.total)+' mm ('+Math.round(f.v.liters/1000)+' m³)':'–')+'</td><td style="white-space:normal;min-width:180px">'+(f.v.reason||(f.off?'Sensor offline, paused':f.read<f.trig?'Below watering point, waiting for a good time':'Moisture is fine'))+'</td></tr>').join(''));
+setHtml('#fert',F.map(f=>{const r=rec(f),d=rainSoon()>=10?'Wait until after the rain.':f.read<f.trig?'Water first.':'Apply within 2 days.';return '<tr><td>'+f.id+' '+f.crop+'</td><td style="white-space:normal">'+(r.length?r.map(x=>'<b>'+x.n+'</b> '+x.kg+' kg/ha').join(', ')+'. '+d:'Nutrient levels are fine.')+'</td><td>'+(r.length?'<button class="sm" data-fert="'+f.id+'">Apply</button>':'')+'</td></tr>'}).join(''));
+setHtml('#al',alerts.map(a=>'<li><b class="'+(a.sev==='critical'?'bad':a.sev==='warn'?'warn':'')+'">'+a.t+'</b> '+a.m+'</li>').join('')||'<li class="muted">No alerts yet</li>')}
+function setHtml(id,h){const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}}
+
+function chart(id,series,mx,mn,fmt,lines){const c=$(id),x=c.getContext('2d'),cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,440,160);
+const L=36,T0=8,w=396,h=130;x.font='11px Mulish,sans-serif';x.fillStyle=g('--muted');x.strokeStyle=g('--line');x.textAlign='right';x.lineWidth=1;
+for(let i=0;i<=3;i++){const y=T0+h-h*i/3;x.beginPath();x.moveTo(L,y);x.lineTo(L+w,y);x.stroke();x.fillText(fmt(mn+(mx-mn)*i/3),L-4,y+4)}
+series.forEach(([s,col])=>{x.strokeStyle=g(col);x.lineWidth=2;x.beginPath();s.forEach((v,i)=>{const px=L+w*i/(Math.max(s.length,2)-1),py=T0+h-h*(v-mn)/(mx-mn);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()})}
+function draw(){chart('#c1',F.map(f=>[f.hist,f.c]),40,10,v=>Math.round(v)+'%');
+const mx=Math.max(5,...hist2.map(a=>Math.max(a[0],a[1])))*1.1;chart('#c2',[[hist2.map(a=>a[0]),'--water'],[hist2.map(a=>a[1]),'--warn']],mx,0,v=>v.toFixed(0))}
+
+function report(){const sv=base?Math.round(100*(1-water/base)):0;$('#report').innerHTML='<p><b>Day '+day+' report</b> · water used '+(water/1000).toFixed(1)+' m³, '+(sv>=0?sv+'% less than':-sv+'% more than')+' the fixed schedule · '+todayAl+' alerts today</p>'+F.map(f=>{const r=rec(f);return '<p><b>Field '+f.id+' ('+f.crop+'):</b> health '+f.health+' ('+(f.health>=80?'healthy':f.health>=55?'watch':'stressed')+(f.cause?', '+f.cause.toLowerCase():'')+'), moisture '+f.read.toFixed(0)+'%, yield outlook '+Math.round(40+.6*f.health)+'% of potential. '+(f.read<f.trig?'Needs water. ':'')+(r.length?'Add '+r.map(x=>x.n+' '+x.kg+' kg/ha').join(' and ')+'.':'Nutrients fine.')+'</p>'}).join('')}
+
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]'),v=e.target.closest('[data-valve]'),fz=e.target.closest('[data-fert]');
+if(v){const f=F.find(x=>x.id===v.dataset.valve);if(f.v.on){f.v.left=0}else startIrr(f,'Started by you.',clamp((f.fc-2-f.th)/100*f.root,5,30));ui()}
+if(fz){const f=F.find(x=>x.id===fz.dataset.fert),r=rec(f);if(r.length){const kg=r.reduce((s,x)=>s+x.kg,0)*f.ha;f.applied+=kg;f.apps++;f.npk=f.need.slice();al('info','Fertilizer applied to Field '+f.id+': '+r.map(x=>x.n+' '+x.kg+' kg/ha').join(', ')+'.');ui()}}
+if(!a)return;const k=a.dataset.act;
+if(k==='rain'){rainLeft=4;fc[0].rain=Math.max(fc[0].rain,12);note('A shower is arriving. Smart mode skips watering while it rains.')}
+else if(k==='heat'){heatDays=3;note('Heatwave for three days: temperatures up 7°C, so fields dry much faster.');al('warn','Heatwave forecast: up to '+Math.round(fc[0].tmax+7)+'°C for three days.')}
+else if(k==='cold'){fc[1].tmin=-1;fc.fl=0;note('A cold night is forecast. Check the frost alert for Tomatoes and Lettuce.')}
+else if(k==='sensor'){sensorFail=!sensorFail;a.setAttribute('aria-pressed',sensorFail);note(sensorFail?'The Field B sensor stopped sending data. Automatic irrigation pauses for that field.':'Sensor restored.')}
+else if(k==='morning'){const target=Math.ceil(((day*24+6)-6)/.5);let n=0;while(tickN<target&&n++<200)tick()}
+else if(k==='report')report()});
+$('#mode').onchange=e=>{auto=e.target.value==='auto';note(auto?'Smart mode: the system decides when and how much to irrigate.':'Manual mode: you control the valves. Alerts still warn you when a field is dry.')};
+$('#speed').oninput=e=>{interval=[1400,1000,600,350,180][e.target.value-1]};
+for(let i=0;i<4;i++)tick();(function loop(){tick();setTimeout(loop,interval)})();
+</script>
+</body>
+</html>
